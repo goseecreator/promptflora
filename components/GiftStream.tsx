@@ -1,55 +1,65 @@
+// components/GiftStream.tsx
 import { useEffect, useState } from "react";
-import { db } from "@/lib/firebase";
-import {
-  collection,
-  query,
-  where,
-  orderBy,
-  limit,
-  getDocs,
-  Timestamp,
-} from "firebase/firestore";
 
-interface Gift {
+type Gift = {
   id: string;
-  tier: string;
-  sats: number;
-  createdAt: Timestamp;
-}
+  type: string;
+  label?: string;
+  timestamp?: string | number | Date;
+  [key: string]: unknown;
+};
 
 export default function GiftStream() {
   const [gifts, setGifts] = useState<Gift[]>([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    async function loadGifts() {
-      const q = query(
-        collection(db, "gifts"),
-        where("tier", "in", ["Seed", "Blossom", "Harvest"]),
-        orderBy("createdAt", "desc"),
-        limit(10)
-      );
-      const snap = await getDocs(q);
-      setGifts(
-        snap.docs.map((doc) => ({
-          id: doc.id,
-          ...(doc.data() as Omit<Gift, "id">),
-        }))
-      );
-    }
+    const fetchGifts = async () => {
+      try {
+        const res = await fetch("/api/get-seed-gifts");
+        const data = await res.json();
 
-    loadGifts();
+        if (!Array.isArray(data.gifts)) {
+          throw new Error("Response format incorrect: 'gifts' is not an array");
+        }
+
+        setGifts(data.gifts);
+        setError("");
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          console.error("❌ Error loading gifts:", err);
+          setError(err.message);
+        } else {
+          console.error("❌ Error loading gifts:", err);
+          setError("Unknown error");
+        }
+      }
+    };
+
+    fetchGifts();
   }, []);
 
+  if (error) {
+    return <p className="text-red-500">Error: {error}</p>;
+  }
+
   return (
-    <div className="mt-8">
-      <h2 className="text-xl font-semibold mb-2">Recent Gifts</h2>
-      <ul className="space-y-2">
-        {gifts.map((gift) => (
-          <li key={gift.id} className="bg-white p-3 rounded shadow">
-            <strong>{gift.tier}</strong> — <em>{gift.sats} sats</em>
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-4">
+      <h3 className="text-xl font-bold">Recently Offered Seed Gifts 🌱</h3>
+      {gifts.length === 0 ? (
+        <p>No gifts yet — be the first to offer one!</p>
+      ) : (
+        <ul className="space-y-2">
+          {gifts.map((gift) => (
+            <li key={gift.id} className="p-2 border rounded bg-white shadow-sm">
+              <div>🌸 {gift.label || "Unnamed Seed"}</div>
+              <div className="text-xs text-gray-500">
+                {new Date(gift.timestamp || "").toLocaleString()}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

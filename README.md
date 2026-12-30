@@ -1,40 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# PromptFlora
 
-## Getting Started
+PromptFlora is a private prototype for a living gift ecosystem. The recovered application includes the original landing page, Give / Receive / Observe paths, project portals, Firebase authentication and Firestore, gift history, and the PromptFlora gifting ceremony.
 
-First, run the development server:
+The code can generate a Lightning invoice through BTCPay Server and record the pending gift in Firestore. Do not enable real payments or publish the site until the environment, security, legal language, and payment flow have been reviewed.
+
+## Local setup
+
+Requirements: Node.js 20+ and access to the Firebase and BTCPay projects used by PromptFlora.
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+Populate `.env.local` with the Firebase web configuration, Firebase Admin credentials, and BTCPay credentials. Never commit `.env.local`, private keys, BTCPay API keys, or email credentials.
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Production check
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The recovered source currently builds successfully with `npm run build` when dependencies are installed. A local build does not prove that Firebase, Firestore rules, BTCPay, authentication, or payment settlement are configured correctly.
 
-## Learn More
+## Main flows
 
-To learn more about Next.js, take a look at the following resources:
+- `/` — landing page with Give, Receive, and Observe entry points
+- `/projects/promptflora` — PromptFlora gift ceremony and recent gift stream
+- `/receive` — recipient wallet/portal setup
+- `/dashboard` — authenticated user dashboard
+- `/api/gift` — server-side BTCPay invoice creation and Firestore gift record
+- `/api/get-seed-gifts` — recent gift stream data
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+## Before deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Revoke any credential that has ever appeared in the repository history, especially the legacy Gmail app password.
+2. Configure secrets in the hosting provider rather than in GitHub.
+3. Review Firebase Authentication, Firestore rules, BTCPay webhooks/settlement handling, rate limiting, privacy, accessibility, tax, and financial-services language.
+4. Test with a sandbox or zero-value substitute before enabling a real Lightning payment.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+The original archived source is preserved separately in Git history for reference; the active recovery branch removes the legacy Firebase function files from the working application.
